@@ -1,0 +1,108 @@
+PASS
+UIKit fixture only · iOS 26.5 · 390 x 844 pt
+OK Entire 390 x 844 test surface inside device window
+OK Design reaches navigation, mini and tabs
+OK UIControl 1pt scrubber
+OK MDCFloatingButton surface
+OK YTImageView art
+YTMStoryboardScrubber {{8, 753}, {374, 1}} surface 0 edge 1 round 0.0
+MDCFloatingButton {{286, 702}, {40, 40}} surface 1 edge 1 round 0.0
+YTImageView {{16, 698}, {48, 48}} surface 0 edge 1 round 12.0
+OK Excluded subtree unchanged
+OK System glass or accessibility fallback
+OK Home
+OK Album and song surfaces
+OK Floating menu only on Studio
+OK Search surface
+OK Brand does not change intrinsic image size
+OK Original logo restored
+OK Native library filter
+OK 20 repeated layouts reuse one decoration
+OK Button hit test and exactly one native action
+OK No extra header or displaced mini player
+OK Single two-finger menu recognizer
+OK Settings and tint
+OK Menu
+OK Lyrics entry and private default
+OK Clear glass switched
+OK Studio and Glass controls coexist
+OK Combined material present
+OK Combined Studio pattern present
+OK MixedMenu
+OK Chip contrast after adding Studio to Glass
+OK Studio alone
+OK 24 Studio palettes plus native Glass
+OK Phố khuya
+OK Mực tàu
+OK Tần số
+OK Phim cũ
+OK Mưa trên kính
+OK Đồi thông
+OK Mơ đào
+OK Gốm lam
+OK Nguyệt thực
+OK Cánh đồng
+OK Muối biển
+OK Tím tro
+OK Vịnh đêm
+OK Quán vắng
+OK Cực quang
+OK Rượu vang
+OK Chạng vạng
+OK Đá phiến
+OK Đom đóm
+OK Trăng bạc
+OK Neon VIP
+OK Cyber lam
+OK Sakura anime
+OK Hoàng kim VIP
+OK Both switches off restores original
+OK Glass settings restored
+OK Combined profile restored
+OK Reload from persisted values
+OK Studio settings restored
+OK Studio
+OK Floating button on Studio
+OK Combined
+OK Chip contrast after adding Glass to Studio
+OK Variant
+OK No duplicate layers during toggles
+OK No duplicate layers during toggles
+OK No duplicate layers during toggles
+OK No duplicate layers during toggles
+OK No duplicate layers during toggles
+OK No duplicate layers during toggles
+OK No duplicate layers during toggles
+OK No duplicate layers during toggles
+OK Native tap remains single after switching
+OK Reduce effects and remove glass effect layers
+OK Full player and transport
+OK Action and queue
+OK Art and no floating obstruction
+OK Player
+OK LRC ordering, offset, duplicates, invalid input and backward seek
+OK Synthetic provider match and wrong version rejection
+OK Saved lyrics separated by recording length
+OK History merges repeats and counts plays
+OK Favorite toggles
+OK Backup round trip rejects other files
+OK Romanize only other scripts
+OK Sleep timer starts and cancels
+OK Feature pages load
+OK Single lyrics panel in player
+OK Lyrics stay open when the style changes
+OK Follow native playback clock
+OK Lyrics
+OK Backward seek and pause
+OK Seek forward
+OK Clear lyrics when host changes song
+OK Transparent controls do not cover sibling artwork
+OK Anchor on watch view when art and controls are siblings
+OK Carousel anchor without visible thumbnail
+OK Clean up old lyrics anchor on layout change
+OK Full background returns with inline artwork
+OK Accent and opacity saved
+OK Restore latest host background
+OK Lyrics overlay teardown
+OK Restore all surfaces
+OK Default
