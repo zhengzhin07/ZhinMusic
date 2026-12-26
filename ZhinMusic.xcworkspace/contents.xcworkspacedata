@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Workspace version="1.0">
+  <FileRef location="group:.gitignore" />
+  <FileRef location="group:CLAUDE.md" />
+  <FileRef location="group:Makefile" />
+  <FileRef location="group:README.md" />
+  <FileRef location="group:ZhinOne/Engine.m" />
+  <FileRef location="group:ZhinOne/Lyrics.m" />
+  <FileRef location="group:ZhinOne/Makefile" />
+  <FileRef location="group:ZhinOne/Menu.m" />
+  <FileRef location="group:ZhinOne/Preferences.m" />
+  <FileRef location="group:ZhinOne/Themes/Design.m" />
+  <FileRef location="group:ZhinOne/Themes/Glass.m" />
+  <FileRef location="group:ZhinOne/Themes/Palette.inc" />
+  <FileRef location="group:ZhinOne/Tweak.x" />
+  <FileRef location="group:ZhinOne/ZM.h" />
+  <FileRef location="group:ZhinOne/ZhinMusic.plist" />
+  <FileRef location="group:ZhinOne/ci/Fixture.m" />
+  <FileRef location="group:ZhinOne/ci/build.sh" />
+  <FileRef location="group:ZhinOne/control" />
+  <FileRef location="group:tools/check.py" />
+</Workspace>

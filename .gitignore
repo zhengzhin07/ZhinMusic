@@ -1,0 +1,14 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+ZhinOne/build/
+ZhinOne/.theos/
+ZhinOne/packages/
+*.ipa
+*.dylib
+*.p12
+*.mobileprovision
+*.cer
+*.key
+.env
+__pycache__/
