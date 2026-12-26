@@ -361,9 +361,8 @@ UIViewController *ZMMenuPage(NSInteger tag){
     static const unsigned blue[]={0x6ea0f8,0xc98cf2},orange[]={0xf5934a,0xd9622b},teal[]={0x62c6d6,0x3b899c},green[]={0x6bcf78,0x3f964c},red[]={0xf06a62,0xc7372f},gray[]={0x8e8e99,0x66666f};
     [self heading:@"Lời bài hát"];
     UIStackView *words=card(0);[self.stack addArrangedSubview:words];
-    NSInteger lyric=MAX(0,MIN(2,[NSUserDefaults.standardUserDefaults integerForKey:@"ZM20.lyricSize"]));
     [self row:@"Mở lời theo nhạc" symbol:@"text.quote" colors:blue value:nil tag:18 into:words];
-    [self row:@"Cỡ chữ lời" symbol:@"textformat.size" colors:orange value:@[@"Nhỏ",@"Vừa",@"Lớn"][lyric] tag:46 into:words];
+    [self row:@"Cỡ chữ lời" symbol:@"textformat.size" colors:orange value:@[@"Nhỏ",@"Vừa",@"Lớn"][ZMLyricSize()] tag:46 into:words];
     [self row:@"Canh lời" symbol:@"text.aligncenter" colors:teal value:[NSUserDefaults.standardUserDefaults boolForKey:@"ZM20.lyricCenter"]?@"Giữa":@"Trái" tag:47 into:words];
     [self row:@"Xoá lời đã nhập" symbol:@"trash.fill" colors:red value:[NSString stringWithFormat:@"%lu bài",(unsigned long)ZMImportedCount()] tag:35 into:words];
     [self heading:@"Khác"];
@@ -413,7 +412,7 @@ UIViewController *ZMMenuPage(NSInteger tag){
         }
         case 46:case 47:{
             NSUserDefaults *d=NSUserDefaults.standardUserDefaults;
-            if(tag==46)[d setInteger:([d integerForKey:@"ZM20.lyricSize"]+1)%3 forKey:@"ZM20.lyricSize"];
+            if(tag==46)[d setInteger:(ZMLyricSize()+1)%3 forKey:@"ZM20.lyricSize"];
             else [d setBool:![d boolForKey:@"ZM20.lyricCenter"] forKey:@"ZM20.lyricCenter"];
             break;
         }

@@ -163,7 +163,11 @@ static NSDictionary *snapshot(void){
     return @{@"key":key,@"song":song,@"artist":artist,@"time":@(time),@"length":@(duration)};
 }
 static NSString *const offsets=@"ZM20.offsets";
-static NSInteger lyricSize(void){return MAX(0,MIN(2,[NSUserDefaults.standardUserDefaults integerForKey:@"ZM20.lyricSize"]));}
+// 0 small, 1 medium (default), 2 large.
+NSInteger ZMLyricSize(void){
+    id n=[NSUserDefaults.standardUserDefaults objectForKey:@"ZM20.lyricSize"];
+    return [n isKindOfClass:NSNumber.class]?MAX(0,MIN(2,[n integerValue])):1;
+}
 static double lyricOffset(NSString *key){
     id n=key.length?[NSUserDefaults.standardUserDefaults dictionaryForKey:offsets][key]:nil;
     return [n isKindOfClass:NSNumber.class]&&isfinite([n doubleValue])?MAX(-30,MIN(30,[n doubleValue])):0;
@@ -480,7 +484,7 @@ static UIButton *button(NSString *title,id owner,SEL sel){
     cell.textLabel.text=shown;cell.textLabel.numberOfLines=0;
     cell.textLabel.textAlignment=[NSUserDefaults.standardUserDefaults boolForKey:@"ZM20.lyricCenter"]?NSTextAlignmentCenter:NSTextAlignmentNatural;
     CGFloat base=self.isSheet?25:19;
-    cell.textLabel.font=[UIFont systemFontOfSize:base+(lyricSize()-1)*4 weight:UIFontWeightBold];
+    cell.textLabel.font=[UIFont systemFontOfSize:base+(ZMLyricSize()-1)*4 weight:UIFontWeightBold];
     cell.textLabel.textColor=active?UIColor.whiteColor:[UIColor.whiteColor colorWithAlphaComponent:.56];
     cell.backgroundColor=active?[Prefs.accent colorWithAlphaComponent:.15]:UIColor.clearColor;
     cell.accessibilityIdentifier=active?@"ZM18.active":@"ZM18.line";

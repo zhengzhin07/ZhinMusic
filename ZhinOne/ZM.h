@@ -62,6 +62,7 @@ NSData *ZMBackup(void);
 BOOL ZMRestore(NSData *data);
 UIViewController *ZMFeaturePage(NSInteger tag);
 NSString *ZMRomanize(NSString *line);
+NSInteger ZMLyricSize(void);
 void ZMClearImports(void);
 NSString *ZMSavedLyrics(id entry,double duration);
 NSArray *ZMStoreLyrics(id entry,NSString *lrc,double duration);
