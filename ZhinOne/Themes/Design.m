@@ -7,7 +7,7 @@ NSArray *ZMChoices(void){
         @[@"Liquid Glass",@"",@0x122637,@0x19223b,@0x050913,@0x131824,@0x253a51,@0xffffff,@0xbae4ff,@0xa2e6ff,@0xa996ff,@0xe7faff,@24,@1,@0.26,@10,@0,@"none",@NO],
     ];});return a;
 }
-NSArray *ZMPalette(void){return ZMChoices()[Studio?Prefs.theme:20];}
+NSArray *ZMPalette(void){return ZMChoices()[Studio?Prefs.theme:ZMThemeCount];}
 UIColor *ZMP(NSInteger n){return ZMColor([ZMPalette()[n] unsignedIntValue]);}
 static BOOL card(ZMRole r){return r==Song||r==Album||r==Queue;}
 UIColor *ZMInk(ZMRole r){

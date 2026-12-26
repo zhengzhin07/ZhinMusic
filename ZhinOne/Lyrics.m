@@ -86,6 +86,38 @@ NSString *ZMPickLyrics(NSArray *records,NSString *song,NSString *artist,double d
     }
     return best;
 }
+// Saved lyrics are kept per recording length, so a live take and a studio take
+// with the same title no longer overwrite each other. Old string entries still load.
+static NSArray *versions(id entry){
+    if([entry isKindOfClass:NSString.class])return @[@{@"lrc":entry,@"length":@0}];
+    NSMutableArray *out=[NSMutableArray array];
+    if([entry isKindOfClass:NSArray.class])for(id row in entry)
+        if([row isKindOfClass:NSDictionary.class]&&[row[@"lrc"] isKindOfClass:NSString.class]&&[row[@"length"] isKindOfClass:NSNumber.class])[out addObject:row];
+    return out;
+}
+NSString *ZMSavedLyrics(id entry,double duration){
+    NSArray *all=versions(entry);
+    if(duration<=0)return all.lastObject[@"lrc"];
+    NSString *best=nil,*unknown=nil;double diff=4;
+    for(NSDictionary *row in all){
+        double length=[row[@"length"] doubleValue];
+        if(length<=0){unknown=row[@"lrc"];continue;}
+        if(fabs(length-duration)<=diff){diff=fabs(length-duration);best=row[@"lrc"];}
+    }
+    return best?:unknown;
+}
+NSArray *ZMStoreLyrics(id entry,NSString *lrc,double duration){
+    NSDictionary *added=@{@"lrc":lrc,@"length":@(MAX(0,duration))};
+    if(duration<=0)return @[added];
+    NSMutableArray *out=[NSMutableArray array];
+    for(NSDictionary *row in versions(entry)){
+        double length=[row[@"length"] doubleValue];
+        if(length<=0||fabs(length-duration)>4)[out addObject:row];
+    }
+    [out addObject:added];
+    while(out.count>4)[out removeObjectAtIndex:0];
+    return out;
+}
 static __weak UIView *full,*mini,*scrubber,*cover;
 static __weak UIViewController *watchController;
 static NSString *labelText(NSString *getter){
@@ -133,6 +165,9 @@ static NSDictionary *snapshot(void){
 static NSString *const online=@"ZM18.textLookup";
 static NSString *const imports=@"ZM18.imports";
 static NSTimeInterval nextLookup;
+NSUInteger ZMImportedCount(void){return [NSUserDefaults.standardUserDefaults dictionaryForKey:imports].count;}
+void ZMClearImports(void){[NSUserDefaults.standardUserDefaults removeObjectForKey:imports];}
+NSDictionary *ZMNowPlaying(void){return snapshot();}
 static NSCache *recent(void){
     static NSCache *c;static dispatch_once_t once;
     dispatch_once(&once,^{c=[NSCache new];c.countLimit=24;});return c;
@@ -148,6 +183,7 @@ static void ui(dispatch_block_t block){dispatch_async(dispatch_get_main_queue(),
 @property(nonatomic,strong) NSArray *lines;
 @property(nonatomic,copy) NSString *key,*fileKey,*source;
 @property(nonatomic) NSInteger current,generation;
+@property(nonatomic) double length,fileLength;
 @property(nonatomic) BOOL isSheet;
 @property(nonatomic) NSTimeInterval holdUntil;
 -(void)tick;
@@ -222,7 +258,9 @@ static UIButton *button(NSString *title,id owner,SEL sel){
 -(void)tick{
     if(!self.window||UIApplication.sharedApplication.applicationState!=UIApplicationStateActive)return;
     NSDictionary *now=snapshot();NSString *key=now[@"key"];
-    if(![self.key isEqual:key]){
+    double length=[now[@"length"] doubleValue];
+    if(![self.key isEqual:key]||(length>0&&fabs(length-self.length)>4)){
+        self.length=length;
         [self.task cancel];self.task=nil;self.generation++;self.key=key;self.lines=@[];self.current=-1;self.holdUntil=0;
         [self.table reloadData];[self load:now];return;
     }
@@ -246,7 +284,7 @@ static UIButton *button(NSString *title,id owner,SEL sel){
     BOOL enabled=[NSUserDefaults.standardUserDefaults boolForKey:online];
     [self.lookup setTitle:enabled?@"LRCLIB  ···":@"Tự tìm lời" forState:UIControlStateNormal];
     if(!self.key.length){self.status.text=@"Mở một bài hát để bắt đầu";return;}
-    NSString *saved=[NSUserDefaults.standardUserDefaults dictionaryForKey:imports][self.key];
+    NSString *saved=ZMSavedLyrics([NSUserDefaults.standardUserDefaults dictionaryForKey:imports][self.key],self.length);
     NSInteger token=self.generation;NSString *key=self.key;
     if(saved.length){
         self.status.text=@"Đang đọc lời…";
@@ -255,7 +293,8 @@ static UIButton *button(NSString *title,id owner,SEL sel){
     }
     if(!enabled){self.status.text=now[@"song"];self.empty.text=@"Bật tự tìm lời để theo từng câu, hoặc nhập lời từ Tệp.";return;}
     if(![now[@"artist"] length]){self.status.text=@"Thiếu tên nghệ sĩ • Dùng LRC";return;}
-    NSArray *cached=[recent() objectForKey:key];
+    NSString *cacheKey=[key stringByAppendingFormat:@"\u241F%.0f",self.length];
+    NSArray *cached=[recent() objectForKey:cacheKey];
     if(cached){[self use:cached source:@"LRCLIB"];return;}
     self.status.text=@"Đang tìm lời có mốc giờ…";
     __weak typeof(self) weakSelf=self;
@@ -271,7 +310,7 @@ static UIButton *button(NSString *title,id owner,SEL sel){
     c.percentEncodedQuery=[c.percentEncodedQuery stringByReplacingOccurrencesOfString:@"+" withString:@"%2B"];
     if(!c.URL){self.status.text=@"Tên bài không hợp lệ";return;}
     NSMutableURLRequest *req=[NSMutableURLRequest requestWithURL:c.URL];
-    [req setValue:@"ZhinMusic v18 (https://github.com/zhengzhin07/ZhinMusic)" forHTTPHeaderField:@"User-Agent"];
+    [req setValue:@"ZhinMusic v19 (https://github.com/zhengzhin07/ZhinMusic)" forHTTPHeaderField:@"User-Agent"];
     NSURLSessionConfiguration *cfg=NSURLSessionConfiguration.ephemeralSessionConfiguration;
     cfg.HTTPCookieStorage=nil;cfg.URLCredentialStorage=nil;cfg.URLCache=nil;cfg.timeoutIntervalForResource=12;
     NSURLSession *session=[NSURLSession sessionWithConfiguration:cfg];
@@ -285,7 +324,7 @@ static UIButton *button(NSString *title,id owner,SEL sel){
             if(code==429)nextLookup=CACurrentMediaTime()+MAX(60,[[http valueForHTTPHeaderField:@"Retry-After"] doubleValue])+arc4random_uniform(7);
             ZM18Words *v=weakSelf;if(!v||token!=v.generation||![NSUserDefaults.standardUserDefaults boolForKey:online])return;
             v.task=nil;
-            if(lines.count){[recent() setObject:lines forKey:key];[v use:lines source:@"LRCLIB"];}
+            if(lines.count){[recent() setObject:lines forKey:[key stringByAppendingFormat:@"\u241F%.0f",v.length]];[v use:lines source:@"LRCLIB"];}
             else {v.status.text=song;v.empty.text=code==429?@"Thử lại sau ít phút":error||code!=200?@"Chưa kết nối được. Chạm LRCLIB để thử lại.":@"Chưa có lời khớp. Bạn có thể nhập tệp LRC.";}
         });
     }];
@@ -311,12 +350,12 @@ static UIButton *button(NSString *title,id owner,SEL sel){
 }
 -(void)pick{
     if(!self.key.length){self.status.text=@"Hãy phát một bài trước";return;}
-    self.fileKey=self.key;
+    self.fileKey=self.key;self.fileLength=self.length;
     UIDocumentPickerViewController *p=[[UIDocumentPickerViewController alloc]initForOpeningContentTypes:@[UTTypeData] asCopy:YES];
     p.delegate=self;[presenter(self) presentViewController:p animated:YES completion:nil];
 }
 -(void)documentPicker:(UIDocumentPickerViewController *)picker didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls{
-    NSURL *url=urls.firstObject;NSString *key=self.fileKey;if(!key.length||!url)return;
+    NSURL *url=urls.firstObject;NSString *key=self.fileKey;double length=self.fileLength;if(!key.length||!url)return;
     __weak typeof(self) weakSelf=self;
     worker(^{
         NSNumber *size=nil;[url getResourceValue:&size forKey:NSURLFileSizeKey error:nil];
@@ -325,7 +364,7 @@ static UIButton *button(NSString *title,id owner,SEL sel){
         ui(^{
             if(!valid){weakSelf.status.text=@"Cần LRC UTF-8 ≤ 96 KB";return;}
             NSMutableDictionary *map=[[NSUserDefaults.standardUserDefaults dictionaryForKey:imports] mutableCopy]?:[NSMutableDictionary dictionary];
-            map[key]=text;
+            map[key]=ZMStoreLyrics(map[key],text,length);
             if([[NSPropertyListSerialization dataWithPropertyList:map format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil] length]>1000000){weakSelf.status.text=@"Kho LRC đầy";return;}
             [NSUserDefaults.standardUserDefaults setObject:map forKey:imports];
             weakSelf.key=nil;[weakSelf tick];

@@ -30,8 +30,8 @@ cat > "$app/Info.plist" <<EOF
 <key>CFBundleExecutable</key><string>ZhinMusic</string>
 <key>CFBundleIdentifier</key><string>$bundle</string>
 <key>CFBundleName</key><string>ZhinMusic</string>
-<key>CFBundleShortVersionString</key><string>17.0</string>
-<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleShortVersionString</key><string>19.0</string>
+<key>CFBundleVersion</key><string>12</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>UIDeviceFamily</key><array><integer>1</integer></array>
 <key>LSRequiresIPhoneOS</key><true/>

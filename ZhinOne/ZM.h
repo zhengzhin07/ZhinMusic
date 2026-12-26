@@ -29,6 +29,8 @@ BOOL ZMHasPanel(void);
 NSString *ZMReport(void);
 UIVisualEffectView *ZMGlassPanel(void);
 NSArray *ZMChoices(void);
+// Studio palettes come first; the plain Liquid Glass palette is always last.
+#define ZMThemeCount ((NSInteger)ZMChoices().count-1)
 NSArray *ZMPalette(void);
 UIColor *ZMP(NSInteger n);
 UIColor *ZMInk(ZMRole r);
@@ -42,6 +44,12 @@ void ZMLookAt(UIView *nativeView);
 void ZMPrepareLyrics(void);
 void ZMFinishLyrics(void);
 UIViewController *ZMLyricsController(void);
+UIViewController *ZMMenuPage(NSInteger tag);
+NSDictionary *ZMNowPlaying(void);
+NSUInteger ZMImportedCount(void);
+void ZMClearImports(void);
+NSString *ZMSavedLyrics(id entry,double duration);
+NSArray *ZMStoreLyrics(id entry,NSString *lrc,double duration);
 NSArray *ZMLines(NSString *lrc);
 NSInteger ZMActive(NSArray *lines, double seconds);
 NSString *ZMPickLyrics(NSArray *records,NSString *song,NSString *artist,double duration);

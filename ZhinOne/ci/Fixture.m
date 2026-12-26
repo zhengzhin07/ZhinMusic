@@ -261,39 +261,48 @@ static NSString *docs(NSString *file){return [NSSearchPathForDirectoriesInDomain
     UIViewController *nav=self.window.rootViewController.presentedViewController;
     if(![nav isKindOfClass:UINavigationController.class]){[self check:NO label:@"Menu presentation"];[self finish];return;}
     UIViewController *menu=[(UINavigationController *)nav topViewController];
-    [self check:findTag(menu.view,1)!=nil&&findTag(menu.view,5)!=nil label:@"Settings and tint"];
+    [self check:findTag(menu.view,1)!=nil&&findTag(menu.view,33)!=nil label:@"Settings and tint"];
     [self snap:@"Menu"];
     void (^flip)(NSInteger,BOOL)=^(NSInteger tag,BOOL enabled){
-        UISwitch *sw=(UISwitch *)findTag(menu.view,tag);
-        if(![sw isKindOfClass:UISwitch.class]){[self check:NO label:@"Missing toggle"];return;}
-        sw.on=enabled;[sw sendActionsForControlEvents:UIControlEventValueChanged];
+        UIButton *tile=(UIButton *)findTag(menu.view,tag);
+        if(![tile isKindOfClass:UIButton.class]){[self check:NO label:@"Missing toggle"];return;}
+        if(tile.selected!=enabled)[tile sendActionsForControlEvents:UIControlEventTouchUpInside];
+    };
+    UIViewController *(^page)(NSInteger)=^UIViewController *(NSInteger tag){
+        UIViewController *p=ZMMenuPage(tag);[p loadViewIfNeeded];return p;
     };
     [self check:findTag(menu.view,18)!=nil&&! [NSUserDefaults.standardUserDefaults boolForKey:@"ZM18.textLookup"] label:@"Lyrics entry and private default"];
     flip(10,NO);
-    UISegmentedControl *type=(UISegmentedControl *)findTag(menu.view,7);
+    UIViewController *glassPage=page(32);
+    UISegmentedControl *type=(UISegmentedControl *)findTag(glassPage.view,7);
     type.selectedSegmentIndex=1;[type sendActionsForControlEvents:UIControlEventValueChanged];
-    [self check:Prefs.clearGlass label:@"Clear glass switched"];
+    [self check:type&&Prefs.clearGlass label:@"Clear glass switched"];
     Prefs.intensity=.44;[Prefs save];
     flip(10,YES);
-    [self check:Prefs.mode==ZMBoth&&Prefs.clearGlass&&Prefs.theme==12&&findTag(menu.view,112)&&findTag(menu.view,7) label:@"Studio and Glass controls coexist"];
+    UIViewController *themes=page(30);
+    [self check:Prefs.mode==ZMBoth&&Prefs.clearGlass&&Prefs.theme==12&&findTag(themes.view,112) label:@"Studio and Glass controls coexist"];
     [self check:count(self.mini.subviews.firstObject,@"ZM17.material")==1||!Prefs.animate||UIAccessibilityIsReduceTransparencyEnabled() label:@"Combined material present"];
     [self check:count(self.feed.subviews.firstObject,@"ZM17.pattern")==1 label:@"Combined Studio pattern present"];
-    [menu.view layoutIfNeeded];[self snap:@"MixedMenu"];
+    [menu.view layoutIfNeeded];
+    UIScrollView *scroll=(UIScrollView *)menu.view.subviews.firstObject;
+    CGPoint top=scroll.contentOffset;
+    scroll.contentOffset=CGPointMake(0,MAX(0,scroll.contentSize.height-scroll.bounds.size.height));
+    [self snap:@"MixedMenu"];scroll.contentOffset=top;
     UIButton *chip=(UIButton *)findTag(self.feed,700);
     [self check:[[chip titleColorForState:UIControlStateNormal] isEqual:ZMInk(Chip)] label:@"Chip contrast after adding Studio to Glass"];
     Prefs.intensity=.82;[Prefs save];
     flip(1,NO);
-    [self check:Prefs.mode==ZMStudio&&count(self.mini.subviews.firstObject,@"ZM17.material")==0&&findTag(menu.view,7)==nil label:@"Studio alone"];
-    [self check:ZMChoices().count==21&&Prefs.theme==12 label:@"20 Studio palettes plus native Glass"];
-    for(int i=0;i<20;i++){
-        UIButton *t=(UIButton *)findTag(menu.view,100+i);
+    [self check:Prefs.mode==ZMStudio&&count(self.mini.subviews.firstObject,@"ZM17.material")==0 label:@"Studio alone"];
+    [self check:ZMThemeCount==24&&Prefs.theme==12 label:@"24 Studio palettes plus native Glass"];
+    for(int i=0;i<ZMThemeCount;i++){
+        UIButton *t=(UIButton *)findTag(themes.view,100+i);
         [t sendActionsForControlEvents:UIControlEventTouchUpInside];
         [self check:t!=nil&&Prefs.theme==i&&count(self.mini,@"ZM17.surface")==1 label:ZMChoices()[i][0]];
     }
-    [(UIButton *)findTag(menu.view,112) sendActionsForControlEvents:UIControlEventTouchUpInside];
+    [(UIButton *)findTag(themes.view,112) sendActionsForControlEvents:UIControlEventTouchUpInside];
     Prefs.intensity=.25;[Prefs save];
     flip(10,NO);
-    [self check:Prefs.mode==ZMOriginal&&count(self.mini,@"ZM17.surface")==0&&findTag(menu.view,5)==nil label:@"Both switches off restores original"];
+    [self check:Prefs.mode==ZMOriginal&&count(self.mini,@"ZM17.surface")==0 label:@"Both switches off restores original"];
     flip(1,YES);
     [self check:Prefs.mode==ZMGlass&&fabs(Prefs.intensity-.44)<.001&&Prefs.clearGlass label:@"Glass settings restored"];
     flip(10,YES);
@@ -333,6 +342,8 @@ static NSString *docs(NSString *file){return [NSSearchPathForDirectoriesInDomain
             NSArray *rows=@[@{@"trackName":@"Cloud",@"artistName":@"Rain",@"duration":@180,@"syncedLyrics":lrc}];
             [self check:ZMPickLyrics(rows,@"cloud",@"RAIN",181)!=nil&&!ZMPickLyrics(rows,@"Cloud",@"Rain",200)&&!ZMPickLyrics(rows,@"Cloud",@"Snow",180) label:@"Synthetic provider match and wrong version rejection"];
             [NSUserDefaults.standardUserDefaults setObject:@{@"mây tháng tư␟lam vũ":lrc} forKey:@"ZM18.imports"];
+            NSArray *stored=ZMStoreLyrics(ZMStoreLyrics(nil,@"studio",180),@"live",260);
+            [self check:[ZMSavedLyrics(stored,181) isEqual:@"studio"]&&[ZMSavedLyrics(stored,259) isEqual:@"live"]&&!ZMSavedLyrics(stored,400)&&[ZMSavedLyrics(@"old",200) isEqual:@"old"] label:@"Saved lyrics separated by recording length"];
             UIButton *open=(UIButton *)findTag(self.full,18181);
             [open sendActionsForControlEvents:UIControlEventTouchUpInside];ZMRefresh();ZMRefresh();
             [self check:open&&count(self.full,@"ZM18.lyrics")==1&&count(self.full,@"ZM18.open")==1 label:@"Single lyrics panel in player"];

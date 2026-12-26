@@ -16,7 +16,7 @@ Trao đổi bằng tiếng Việt. Người dùng muốn tiếp tục chỉnh s�
 | Tweak.x, ZM.h | Khởi tạo và khai báo dùng chung. Script CI hiện chuyển riêng dòng %ctor sang constructor Objective-C. Nếu dùng thêm cú pháp Logos, cần thay cách tiền xử lý trong CI. |
 | Engine.m | Chọn cửa sổ, lọc view, kiểm tra callback layout, lưu và hoàn nguyên trạng thái. Xem ZMStart, bindLayouts, ZMRefresh, walk, apply, undo. |
 | Themes/Glass.m | Dùng UIGlassEffect khi khả dụng, dùng vật liệu mờ trên hệ cũ. |
-| Themes/Design.m, Themes/Palette.inc | Bề mặt, màu, bo góc và 20 bảng màu Studio. Mặc định Vịnh đêm ở chỉ số 12. |
+| Themes/Design.m, Themes/Palette.inc | Bề mặt, màu, bo góc và 24 bảng màu Studio. Mặc định Vịnh đêm ở chỉ số 12. |
 | Menu.m, Preferences.m | Menu giữ hai ngón 0,8 giây, hai công tắc độc lập, cài đặt theo chế độ, lưu NSUserDefaults. |
 | Lyrics.m | Nhận diện vùng ảnh, lấy metadata và thời gian, đọc LRC, tìm lời, chọn dòng, quản lý bảng lời và nút mở. |
 | ci/Fixture.m | Ứng dụng UIKit tái tạo các lớp phục vụ thử nghiệm. Không đưa Fixture vào dylib thiết bị. |

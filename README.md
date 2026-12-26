@@ -1,10 +1,10 @@
-# ZhinMusic V18
+# ZhinMusic V19
 
 Mô-đun giao diện và lời bài hát theo thời gian cho trình phát YouTube Music trên iOS. Viết bằng Objective-C và UIKit, có điểm vào Logos cho Theos. Bản mục tiêu là YouTube Music 9.45.2 trên iOS 17 trở lên.
 
 ## Tính năng
 
-- Giữ hai ngón khoảng 0,8 giây để mở tuỳ chỉnh. Có thể kết hợp Liquid Glass và 20 bảng màu Studio hoặc tắt cả hai. Mặc định là Vịnh đêm.
+- Giữ hai ngón khoảng 0,8 giây để mở tuỳ chỉnh. Có thể kết hợp Liquid Glass và 24 bảng màu Studio hoặc tắt cả hai. Mặc định là Vịnh đêm.
 - Kính dùng UIGlassEffect trên iOS 26 khi khả dụng. Hệ cũ dùng vật liệu mờ. Hiệu ứng tôn trọng cài đặt trợ năng và chế độ nguồn điện thấp.
 - Chạm Lời trên ảnh bìa hoặc mở Lời theo nhạc trong menu. Dòng đang hát bám theo thời gian từ trình phát.
 - Nhập tệp LRC UTF-8 hoặc bật tra cứu LRCLIB. Tra cứu mặc định tắt. Khi bật và mở bảng lời, ứng dụng có thể gửi tên bài và nghệ sĩ tới LRCLIB. Tệp LRC đã nhập được ưu tiên.

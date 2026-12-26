@@ -32,7 +32,7 @@ static double number(NSDictionary *d,NSString *key,double fallback){
     NSDictionary *studio=readSettings(profile(ZMStudio));
     NSDictionary *glass=readSettings(profile(ZMGlass));
     NSDictionary *d=mode==ZMBoth?readSettings(profile(ZMBoth)):mode==ZMStudio?studio:glass;
-    self.theme=(NSInteger)MAX(0,MIN(19,number(studio,@"theme",12)));
+    self.theme=(NSInteger)MAX(0,MIN(ZMThemeCount-1,number(studio,@"theme",12)));
     self.card=(NSInteger)MAX(0,MIN(4,number(studio,@"card",0)));
     self.vinyl=number(studio,@"vinyl",0)>.5;
     self.floating=number(studio,@"floating",0)>.5;
