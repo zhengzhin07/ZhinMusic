@@ -548,6 +548,8 @@ void ZMFinishLyrics(void){
             if(watch)break;
         }
     }
+    // A colour or style change restyles the panel; it must not close lyrics the person opened.
+    BOOL reopen=inlineWords&&host&&lyricsHost==host&&full==nextFull&&revision!=Prefs.revision;
     if(lyricsHost!=host||full!=nextFull||revision!=Prefs.revision||!host){
         [inlineWords hide];[trigger removeFromSuperview];trigger=nil;revision=Prefs.revision;
     }
@@ -574,5 +576,6 @@ void ZMFinishLyrics(void){
         trigger.configuration=cfg;[host addSubview:trigger];
     }
     trigger.frame=CGRectMake(CGRectGetMaxX(r)-90,CGRectGetMaxY(r)-53,80,44);
+    if(reopen&&!inlineWords){inlineWords=[[ZM18Words alloc]initWithFrame:r];trigger.hidden=YES;[host addSubview:inlineWords];}
     if(inlineWords&&!CGRectEqualToRect(inlineWords.frame,r))inlineWords.frame=r;
 }

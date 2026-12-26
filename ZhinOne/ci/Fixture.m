@@ -354,9 +354,12 @@ static NSString *docs(NSString *file){return [NSSearchPathForDirectoriesInDomain
             [self check:running&&[ZMSleepStatus() isEqual:@"Đang tắt"] label:@"Sleep timer starts and cancels"];
             BOOL pages=YES;for(NSNumber *n in @[@40,@41,@42,@43,@45]){UIViewController *p=ZMMenuPage(n.integerValue);[p loadViewIfNeeded];pages=pages&&p!=nil;}
             [self check:pages label:@"Feature pages load"];
+            ZMRefresh();
             UIButton *open=(UIButton *)findTag(self.full,18181);
             [open sendActionsForControlEvents:UIControlEventTouchUpInside];ZMRefresh();ZMRefresh();
             [self check:open&&count(self.full,@"ZM18.lyrics")==1&&count(self.full,@"ZM18.open")==1 label:@"Single lyrics panel in player"];
+            [Prefs save];ZMRefresh();
+            [self check:count(self.full,@"ZM18.lyrics")==1&&count(self.full,@"ZM18.open")==1 label:@"Lyrics stay open when the style changes"];
             waitFor(.9,^{
             ZM18Words *words=nil;for(UIView *v in self.full.subviews)if([v isKindOfClass:ZM18Words.class])words=(ZM18Words *)v;
             [self check:words.lines.count==5&&words.current==2 label:@"Follow native playback clock"];
