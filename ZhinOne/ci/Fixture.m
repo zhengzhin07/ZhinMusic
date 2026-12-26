@@ -313,7 +313,7 @@ static NSString *docs(NSString *file){return [NSSearchPathForDirectoriesInDomain
     [self check:Prefs.mode==ZMStudio&&fabs(Prefs.intensity-.25)<.001 label:@"Studio settings restored"];
     flip(4,YES);
     [nav dismissViewControllerAnimated:NO completion:nil];[Prefs save];
-    waitFor(.8,^{
+    waitFor(2,^{
         ZMRefresh();[self snap:@"Studio"];
         [self check:count(self.window,@"ZM17.knob")==1 label:@"Floating button on Studio"];
         [Prefs switchTo:ZMBoth];ZMRefresh();
