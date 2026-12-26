@@ -8,7 +8,7 @@ mkdir -p "build/$name"
 common=(-fobjc-arc -Wall -Wextra -Wno-unused-parameter -Wno-deprecated-declarations -Werror -fmodules -O2 -framework UIKit -framework Foundation -framework QuartzCore -framework PhotosUI -framework Photos -framework ImageIO -framework UniformTypeIdentifiers -framework MediaPlayer)
 link_probe(){
     sdk=$(xcrun --sdk "$1" --show-sdk-path)
-    xcrun --sdk "$1" clang -target "$2" -isysroot "$sdk" "${common[@]}" -dynamiclib "$RUNNER_TEMP/Entry.m" Engine.m Lyrics.m Menu.m Preferences.m Themes/*.m -I. -Wl,-install_name,@rpath/ZhinMusic.dylib -o "$3"
+    xcrun --sdk "$1" clang -target "$2" -isysroot "$sdk" "${common[@]}" -dynamiclib "$RUNNER_TEMP/Entry.m" Engine.m Lyrics.m Features.m Menu.m Preferences.m Themes/*.m -I. -Wl,-install_name,@rpath/ZhinMusic.dylib -o "$3"
     codesign --force -s - --timestamp=none "$3"
     codesign --verify --strict "$3"
 }
@@ -30,8 +30,8 @@ cat > "$app/Info.plist" <<EOF
 <key>CFBundleExecutable</key><string>ZhinMusic</string>
 <key>CFBundleIdentifier</key><string>$bundle</string>
 <key>CFBundleName</key><string>ZhinMusic</string>
-<key>CFBundleShortVersionString</key><string>19.0</string>
-<key>CFBundleVersion</key><string>12</string>
+<key>CFBundleShortVersionString</key><string>20.0</string>
+<key>CFBundleVersion</key><string>13</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>UIDeviceFamily</key><array><integer>1</integer></array>
 <key>LSRequiresIPhoneOS</key><true/>

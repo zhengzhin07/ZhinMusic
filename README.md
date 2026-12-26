@@ -1,4 +1,4 @@
-# ZhinMusic V19
+# ZhinMusic V20
 
 Mô-đun giao diện và lời bài hát theo thời gian cho trình phát YouTube Music trên iOS. Viết bằng Objective-C và UIKit, có điểm vào Logos cho Theos. Bản mục tiêu là YouTube Music 9.45.2 trên iOS 17 trở lên.
 
@@ -8,6 +8,8 @@ Mô-đun giao diện và lời bài hát theo thời gian cho trình phát YouTu
 - Kính dùng UIGlassEffect trên iOS 26 khi khả dụng. Hệ cũ dùng vật liệu mờ. Hiệu ứng tôn trọng cài đặt trợ năng và chế độ nguồn điện thấp.
 - Chạm Lời trên ảnh bìa hoặc mở Lời theo nhạc trong menu. Dòng đang hát bám theo thời gian từ trình phát.
 - Nhập tệp LRC UTF-8 hoặc bật tra cứu LRCLIB. Tra cứu mặc định tắt. Khi bật và mở bảng lời, ứng dụng có thể gửi tên bài và nghệ sĩ tới LRCLIB. Tệp LRC đã nhập được ưu tiên.
+
+Thêm ở V20: hẹn giờ ngủ, lịch sử nghe và thống kê, danh sách yêu thích trên máy, màu theo ảnh bìa, tìm lời thủ công, chỉnh lệch lời, phiên âm, chia sẻ câu hát, sao lưu và khôi phục.
 
 ## Bắt đầu phát triển
 

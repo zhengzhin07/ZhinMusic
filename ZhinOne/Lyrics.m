@@ -162,6 +162,23 @@ static NSDictionary *snapshot(void){
     NSString *key=song.length?[NSString stringWithFormat:@"%@\u241F%@",normalized(song),normalized(artist)]:@"";
     return @{@"key":key,@"song":song,@"artist":artist,@"time":@(time),@"length":@(duration)};
 }
+static NSString *const offsets=@"ZM20.offsets";
+static NSInteger lyricSize(void){return MAX(0,MIN(2,[NSUserDefaults.standardUserDefaults integerForKey:@"ZM20.lyricSize"]));}
+static double lyricOffset(NSString *key){
+    id n=key.length?[NSUserDefaults.standardUserDefaults dictionaryForKey:offsets][key]:nil;
+    return [n isKindOfClass:NSNumber.class]&&isfinite([n doubleValue])?MAX(-30,MIN(30,[n doubleValue])):0;
+}
+// Latin reading for lines in other scripts; nil when the line is already Latin.
+NSString *ZMRomanize(NSString *line){
+    BOOL foreign=NO;
+    for(NSUInteger i=0;i<line.length;i++){
+        unichar c=[line characterAtIndex:i];
+        if((c>=0x0400&&c<0x1E00)||(c>=0x3040&&c<0xD7B0)){foreign=YES;break;}
+    }
+    if(!foreign)return nil;
+    NSString *latin=[line stringByApplyingTransform:NSStringTransformToLatin reverse:NO];
+    return latin.length&&![latin isEqual:line]?latin:nil;
+}
 static NSString *const online=@"ZM18.textLookup";
 static NSString *const imports=@"ZM18.imports";
 static NSTimeInterval nextLookup;
@@ -265,7 +282,7 @@ static UIButton *button(NSString *title,id owner,SEL sel){
         [self.table reloadData];[self load:now];return;
     }
     if(!self.lines.count)return;
-    double t=[now[@"time"] doubleValue];NSInteger i=ZMActive(self.lines,t);
+    double t=[now[@"time"] doubleValue];if(t>=0)t=MAX(0,t+lyricOffset(self.key));NSInteger i=ZMActive(self.lines,t);
     NSString *stamp=t>=0?[NSString stringWithFormat:@"%02ld:%02ld",(long)t/60,(long)t%60]:@"Chờ thời gian";
     self.status.text=[NSString stringWithFormat:@"%@  ·  %@",stamp,self.isSheet?now[@"song"]:self.source];
     if(self.current!=i){
@@ -282,7 +299,7 @@ static UIButton *button(NSString *title,id owner,SEL sel){
 -(void)load:(NSDictionary *)now{
     self.empty.hidden=NO;self.empty.text=@"♪";
     BOOL enabled=[NSUserDefaults.standardUserDefaults boolForKey:online];
-    [self.lookup setTitle:enabled?@"LRCLIB  ···":@"Tự tìm lời" forState:UIControlStateNormal];
+    [self.lookup setTitle:enabled?@"LRCLIB  ···":@"Tuỳ chọn lời" forState:UIControlStateNormal];
     if(!self.key.length){self.status.text=@"Mở một bài hát để bắt đầu";return;}
     NSString *saved=ZMSavedLyrics([NSUserDefaults.standardUserDefaults dictionaryForKey:imports][self.key],self.length);
     NSInteger token=self.generation;NSString *key=self.key;
@@ -345,7 +362,89 @@ static UIButton *button(NSString *title,id owner,SEL sel){
             [NSUserDefaults.standardUserDefaults setObject:map forKey:imports];weakSelf.key=nil;[weakSelf tick];
         }]];
     }
+    if(self.key.length){
+        [a addAction:[UIAlertAction actionWithTitle:@"Tìm thủ công" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x){[weakSelf ask];}]];
+    }
+    if(self.lines.count){
+        for(NSNumber *step in @[@0.5,@-0.5]){
+            NSString *name=step.doubleValue>0?@"Lời hiện sớm hơn 0,5 giây":@"Lời hiện muộn hơn 0,5 giây";
+            [a addAction:[UIAlertAction actionWithTitle:name style:UIAlertActionStyleDefault handler:^(UIAlertAction *x){[weakSelf shift:step.doubleValue];}]];
+        }
+        [a addAction:[UIAlertAction actionWithTitle:@"Chép toàn bộ lời" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x){
+            NSMutableArray *words=[NSMutableArray array];for(NSArray *item in weakSelf.lines)[words addObject:item[1]];
+            UIPasteboard.generalPasteboard.string=[words componentsJoinedByString:@"\n"];
+        }]];
+        [a addAction:[UIAlertAction actionWithTitle:@"Chia sẻ câu đang hát" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x){[weakSelf shareLine];}]];
+    }
     [a addAction:[UIAlertAction actionWithTitle:@"Huỷ" style:UIAlertActionStyleCancel handler:nil]];
+    [presenter(self) presentViewController:a animated:YES completion:nil];
+}
+-(void)shift:(double)step{
+    if(!self.key.length)return;
+    NSMutableDictionary *map=[[NSUserDefaults.standardUserDefaults dictionaryForKey:offsets] mutableCopy]?:[NSMutableDictionary dictionary];
+    map[self.key]=@(lyricOffset(self.key)+step);
+    [NSUserDefaults.standardUserDefaults setObject:map forKey:offsets];[self tick];
+}
+-(void)shareLine{
+    if(self.current<0||self.current>=(NSInteger)self.lines.count){self.status.text=@"Chờ tới câu hát rồi thử lại";return;}
+    NSString *line=self.lines[self.current][1];NSDictionary *now=snapshot();
+    NSString *credit=[NSString stringWithFormat:@"%@\n%@  ·  ZhinMusic",now[@"song"],now[@"artist"]];
+    UIGraphicsImageRendererFormat *format=UIGraphicsImageRendererFormat.defaultFormat;format.scale=1;format.opaque=YES;
+    UIImage *image=[[[UIGraphicsImageRenderer alloc]initWithSize:CGSizeMake(1080,1080) format:format] imageWithActions:^(UIGraphicsImageRendererContext *context){
+        [ZMP(3) setFill];UIRectFill(CGRectMake(0,0,1080,1080));
+        [[Prefs.accent colorWithAlphaComponent:.3] setFill];[[UIBezierPath bezierPathWithOvalInRect:CGRectMake(560,-240,760,760)] fill];
+        [line drawInRect:CGRectMake(90,260,900,560) withAttributes:@{NSFontAttributeName:[UIFont systemFontOfSize:68 weight:UIFontWeightHeavy],NSForegroundColorAttributeName:UIColor.whiteColor}];
+        [credit drawInRect:CGRectMake(90,880,900,140) withAttributes:@{NSFontAttributeName:[UIFont systemFontOfSize:34 weight:UIFontWeightMedium],NSForegroundColorAttributeName:ZMColor(0xc6d2dd)}];
+    }];
+    UIActivityViewController *share=[[UIActivityViewController alloc]initWithActivityItems:@[image] applicationActivities:nil];
+    share.popoverPresentationController.sourceView=self;[presenter(self) presentViewController:share animated:YES completion:nil];
+}
+// Manual search sends only what the person typed, and only when they press Search.
+-(void)ask{
+    NSDictionary *now=snapshot();
+    UIAlertController *a=[UIAlertController alertControllerWithTitle:@"Tìm thủ công" message:@"Từ khoá bạn nhập sẽ được gửi tới LRCLIB." preferredStyle:UIAlertControllerStyleAlert];
+    [a addTextFieldWithConfigurationHandler:^(UITextField *f){f.text=[NSString stringWithFormat:@"%@ %@",now[@"song"],now[@"artist"]];}];
+    __weak typeof(self) weakSelf=self;__weak UIAlertController *box=a;
+    [a addAction:[UIAlertAction actionWithTitle:@"Tìm" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x){[weakSelf query:box.textFields.firstObject.text];}]];
+    [a addAction:[UIAlertAction actionWithTitle:@"Huỷ" style:UIAlertActionStyleCancel handler:nil]];
+    [presenter(self) presentViewController:a animated:YES completion:nil];
+}
+-(void)query:(NSString *)words{
+    words=trim(words);if(!words.length||words.length>300||!self.key.length)return;
+    NSURLComponents *c=[NSURLComponents componentsWithString:@"https://lrclib.net/api/search"];
+    c.queryItems=@[[NSURLQueryItem queryItemWithName:@"q" value:words]];
+    c.percentEncodedQuery=[c.percentEncodedQuery stringByReplacingOccurrencesOfString:@"+" withString:@"%2B"];
+    if(!c.URL)return;
+    NSMutableURLRequest *req=[NSMutableURLRequest requestWithURL:c.URL];req.timeoutInterval=12;
+    [req setValue:@"ZhinMusic v20 (https://github.com/zhengzhin07/ZhinMusic)" forHTTPHeaderField:@"User-Agent"];
+    NSString *key=self.key;double length=self.length;self.status.text=@"Đang tìm…";
+    __weak typeof(self) weakSelf=self;
+    [[NSURLSession.sharedSession dataTaskWithRequest:req completionHandler:^(NSData *data,NSURLResponse *response,NSError *error){
+        id rows=data.length&&data.length<=4000000?[NSJSONSerialization JSONObjectWithData:data options:0 error:nil]:nil;
+        ui(^{[weakSelf choose:rows key:key length:length];});
+    }] resume];
+}
+-(void)choose:(id)rows key:(NSString *)key length:(double)length{
+    if(!self.window||![self.key isEqual:key])return;
+    UIAlertController *a=[UIAlertController alertControllerWithTitle:@"Chọn bản lời" message:nil preferredStyle:UIAlertControllerStyleAlert];
+    __weak typeof(self) weakSelf=self;
+    if([rows isKindOfClass:NSArray.class])for(id row in rows){
+        if(![row isKindOfClass:NSDictionary.class])continue;
+        NSString *lrc=trim(row[@"syncedLyrics"]);
+        if(!ZMLines(lrc).count||lrc.length>96000)continue;
+        NSNumber *seconds=[row[@"duration"] isKindOfClass:NSNumber.class]?row[@"duration"]:@0;
+        NSString *name=[NSString stringWithFormat:@"%@ - %@ (%d:%02d)",trim(row[@"trackName"]),trim(row[@"artistName"]),seconds.intValue/60,seconds.intValue%60];
+        [a addAction:[UIAlertAction actionWithTitle:name style:UIAlertActionStyleDefault handler:^(UIAlertAction *x){
+            NSMutableDictionary *map=[[NSUserDefaults.standardUserDefaults dictionaryForKey:imports] mutableCopy]?:[NSMutableDictionary dictionary];
+            map[key]=ZMStoreLyrics(map[key],lrc,length);
+            if([[NSPropertyListSerialization dataWithPropertyList:map format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil] length]>1000000){weakSelf.status.text=@"Kho LRC đầy";return;}
+            [NSUserDefaults.standardUserDefaults setObject:map forKey:imports];weakSelf.key=nil;[weakSelf tick];
+        }]];
+        if(a.actions.count==6)break;
+    }
+    if(!a.actions.count)a.message=@"Không có bản lời có mốc giờ phù hợp.";
+    [a addAction:[UIAlertAction actionWithTitle:@"Huỷ" style:UIAlertActionStyleCancel handler:nil]];
+    self.status.text=snapshot()[@"song"];
     [presenter(self) presentViewController:a animated:YES completion:nil];
 }
 -(void)pick{
@@ -375,8 +474,13 @@ static UIButton *button(NSString *title,id owner,SEL sel){
 -(void)style:(UITableViewCell *)cell row:(NSInteger)row{
     if(row<0||row>=(NSInteger)self.lines.count)return;
     BOOL active=self.current==row;NSString *word=self.lines[row][1];
-    cell.textLabel.text=word.length?word:@"♪";cell.textLabel.numberOfLines=0;
-    cell.textLabel.font=[UIFont systemFontOfSize:self.isSheet?25:19 weight:UIFontWeightBold];
+    NSString *shown=word.length?word:@"♪";
+    NSString *latin=[NSUserDefaults.standardUserDefaults boolForKey:@"ZM20.romanize"]?ZMRomanize(word):nil;
+    if(latin)shown=[shown stringByAppendingFormat:@"\n%@",latin];
+    cell.textLabel.text=shown;cell.textLabel.numberOfLines=0;
+    cell.textLabel.textAlignment=[NSUserDefaults.standardUserDefaults boolForKey:@"ZM20.lyricCenter"]?NSTextAlignmentCenter:NSTextAlignmentNatural;
+    CGFloat base=self.isSheet?25:19;
+    cell.textLabel.font=[UIFont systemFontOfSize:base+(lyricSize()-1)*4 weight:UIFontWeightBold];
     cell.textLabel.textColor=active?UIColor.whiteColor:[UIColor.whiteColor colorWithAlphaComponent:.56];
     cell.backgroundColor=active?[Prefs.accent colorWithAlphaComponent:.15]:UIColor.clearColor;
     cell.accessibilityIdentifier=active?@"ZM18.active":@"ZM18.line";

@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 src = root / "ZhinOne"
 build = (src / "ci/build.sh").read_text()
 make = (src / "Makefile").read_text()
-for file in ["Engine.m", "Menu.m", "Preferences.m", "Lyrics.m", "Tweak.x", "Themes/Design.m", "Themes/Glass.m"]:
+for file in ["Engine.m", "Menu.m", "Preferences.m", "Lyrics.m", "Features.m", "Tweak.x", "Themes/Design.m", "Themes/Glass.m"]:
     assert (src / file).stat().st_size, file
     assert file in make and (file in build or (file.startswith("Themes/") and "Themes/*.m" in build)), file
 assert "MediaPlayer" in make and "MediaPlayer" in build

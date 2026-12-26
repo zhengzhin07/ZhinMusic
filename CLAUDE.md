@@ -18,6 +18,7 @@ Trao đổi bằng tiếng Việt. Người dùng muốn tiếp tục chỉnh s�
 | Themes/Glass.m | Dùng UIGlassEffect khi khả dụng, dùng vật liệu mờ trên hệ cũ. |
 | Themes/Design.m, Themes/Palette.inc | Bề mặt, màu, bo góc và 24 bảng màu Studio. Mặc định Vịnh đêm ở chỉ số 12. |
 | Menu.m, Preferences.m | Menu giữ hai ngón 0,8 giây, hai công tắc độc lập, cài đặt theo chế độ, lưu NSUserDefaults. |
+| Features.m | Lịch sử, thống kê, yêu thích, hẹn giờ ngủ, màu theo bìa, sao lưu. Dữ liệu chỉ nằm trên máy. |
 | Lyrics.m | Nhận diện vùng ảnh, lấy metadata và thời gian, đọc LRC, tìm lời, chọn dòng, quản lý bảng lời và nút mở. |
 | ci/Fixture.m | Ứng dụng UIKit tái tạo các lớp phục vụ thử nghiệm. Không đưa Fixture vào dylib thiết bị. |
 | ci/build.sh, Makefile, control, ZhinMusic.plist | Build Xcode và cấu hình Theos. Nếu thêm tệp triển khai, đồng bộ cả hai đường build. |

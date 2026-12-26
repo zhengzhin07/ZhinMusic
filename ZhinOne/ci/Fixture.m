@@ -344,6 +344,16 @@ static NSString *docs(NSString *file){return [NSSearchPathForDirectoriesInDomain
             [NSUserDefaults.standardUserDefaults setObject:@{@"mây tháng tư␟lam vũ":lrc} forKey:@"ZM18.imports"];
             NSArray *stored=ZMStoreLyrics(ZMStoreLyrics(nil,@"studio",180),@"live",260);
             [self check:[ZMSavedLyrics(stored,181) isEqual:@"studio"]&&[ZMSavedLyrics(stored,259) isEqual:@"live"]&&!ZMSavedLyrics(stored,400)&&[ZMSavedLyrics(@"old",200) isEqual:@"old"] label:@"Saved lyrics separated by recording length"];
+            NSArray *h=ZMHistoryAdd(@[],@"A",@"B",5,NO,1);h=ZMHistoryAdd(h,@"C",@"",5,NO,2);h=ZMHistoryAdd(h,@"A",@"B",30,YES,3);
+            [self check:h.count==2&&[h[0][@"song"] isEqual:@"A"]&&[h[0][@"plays"] intValue]==1&&[h[0][@"seconds"] intValue]==35 label:@"History merges repeats and counts plays"];
+            [self check:ZMToggleFavorite(@"A",@"B")&&ZMIsFavorite(@"A",@"B")&&!ZMToggleFavorite(@"A",@"B")&&!ZMIsFavorite(@"A",@"B") label:@"Favorite toggles"];
+            NSData *backup=ZMBackup();
+            [self check:backup.length>0&&ZMRestore(backup)&&!ZMRestore([@"{}" dataUsingEncoding:NSUTF8StringEncoding])&&![NSUserDefaults.standardUserDefaults boolForKey:@"ZM18.textLookup"] label:@"Backup round trip rejects other files"];
+            [self check:ZMRomanize(@"Привет").length>0&&!ZMRomanize(@"Mây tháng tư") label:@"Romanize only other scripts"];
+            ZMSleep(15);BOOL running=[ZMSleepStatus() hasPrefix:@"Còn"];ZMSleep(0);
+            [self check:running&&[ZMSleepStatus() isEqual:@"Đang tắt"] label:@"Sleep timer starts and cancels"];
+            BOOL pages=YES;for(NSNumber *n in @[@40,@41,@42,@43,@45]){UIViewController *p=ZMMenuPage(n.integerValue);[p loadViewIfNeeded];pages=pages&&p!=nil;}
+            [self check:pages label:@"Feature pages load"];
             UIButton *open=(UIButton *)findTag(self.full,18181);
             [open sendActionsForControlEvents:UIControlEventTouchUpInside];ZMRefresh();ZMRefresh();
             [self check:open&&count(self.full,@"ZM18.lyrics")==1&&count(self.full,@"ZM18.open")==1 label:@"Single lyrics panel in player"];

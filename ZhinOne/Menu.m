@@ -5,7 +5,7 @@ static __weak UINavigationController *active;
 BOOL ZMHasPanel(void){return active.presentingViewController||active.isBeingPresented;}
 static NSString *const positionKey=@"ZM17.position";
 static NSString *const lookupKey=@"ZM18.textLookup";
-static NSString *const version=@"19.0";
+static NSString *const version=@"20.0";
 
 @interface ZM17Knob:UIButton
 @property(nonatomic) BOOL moving;
@@ -181,7 +181,7 @@ static NSString *bannerPath(void){
 }
 - (void)choose:(UIButton *)b{
     if(!Studio)[Prefs switchTo:(ZMSkin)(Prefs.mode|ZMStudio)];
-    Prefs.theme=b.tag-100;Prefs.custom=nil;[self apply];
+    [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"ZM20.autoColor"];Prefs.theme=b.tag-100;Prefs.custom=nil;[self apply];
 }
 @end
 
@@ -234,14 +234,14 @@ static NSString *bannerPath(void){
     UIColorPickerViewController *p=[UIColorPickerViewController new];p.supportsAlpha=NO;p.selectedColor=Prefs.accent;p.delegate=self;
     [self presentViewController:p animated:YES completion:nil];
 }
-- (void)colorPickerViewControllerDidFinish:(UIColorPickerViewController *)c{Prefs.custom=c.selectedColor;[self apply];}
+- (void)colorPickerViewControllerDidFinish:(UIColorPickerViewController *)c{[NSUserDefaults.standardUserDefaults setBool:NO forKey:@"ZM20.autoColor"];Prefs.custom=c.selectedColor;[self apply];}
 @end
 
 UIViewController *ZMMenuPage(NSInteger tag){
     if(tag==30)return [ZMThemePage new];
     if(tag==31||tag==32){ZMStylePage *p=[ZMStylePage new];p.kind=tag==31?8:7;return p;}
     if(tag==33)return [ZMColorPage new];
-    return nil;
+    return ZMFeaturePage(tag);
 }
 
 #pragma mark - Home
@@ -280,7 +280,7 @@ UIViewController *ZMMenuPage(NSInteger tag){
     NSString *song=ZMNowPlaying()[@"song"];
     UILabel *title=label(@"Góc của tôi",27,UIFontWeightHeavy,UIColor.whiteColor);
     UILabel *sub=label(song.length?song:@"Chưa phát bài nào",15,UIFontWeightMedium,UIColor.whiteColor);sub.numberOfLines=1;
-    UIStackView *buttons=[[UIStackView alloc]initWithArrangedSubviews:@[[self pill:@"Lời theo nhạc" tag:18],[self pill:@"Đổi ảnh nền" tag:19]]];
+    UIStackView *buttons=[[UIStackView alloc]initWithArrangedSubviews:@[[self pill:@"Lời theo nhạc" tag:18],[self pill:ZMIsFavorite(song,ZMNowPlaying()[@"artist"])?@"♥ Đã thích":@"♡ Yêu thích" tag:20]]];
     buttons.spacing=10;
     UIStackView *text=column(6);text.alignment=UIStackViewAlignmentLeading;
     [text addArrangedSubview:title];[text addArrangedSubview:sub];[text setCustomSpacing:18 afterView:sub];[text addArrangedSubview:buttons];
@@ -337,7 +337,18 @@ UIViewController *ZMMenuPage(NSInteger tag){
         [self tile:@"Ảnh đĩa than" symbol:@"opticaldisc.fill" tag:3 on:Studio&&Prefs.vinyl top:0xf06a62 bottom:0xc7372f],
         [self tile:@"Nút nổi" symbol:@"hand.tap.fill" tag:4 on:Studio&&Prefs.floating top:0x6bcf78 bottom:0x3f964c],
         [self tile:@"Tự tìm lời" symbol:@"text.magnifyingglass" tag:11 on:lookup top:0x62c6d6 bottom:0x3b899c],
+        [self tile:@"Màu theo bìa" symbol:@"eyedropper" tag:12 on:ZMAutoColor() top:0xf277a8 bottom:0xc9457a],
+        [self tile:@"Phiên âm lời" symbol:@"character.book.closed.fill" tag:13 on:[NSUserDefaults.standardUserDefaults boolForKey:@"ZM20.romanize"] top:0x6ea0f8 bottom:0x4a6fd1],
     ] columns:2];
+    [self heading:@"Nghe nhạc"];
+    [self grid:@[
+        [self square:@"Hẹn giờ ngủ" detail:ZMSleepStatus() symbol:@"moon.zzz.fill" tag:40 top:0xa78bfa bottom:0x6d45d9],
+        [self square:@"Lịch sử" detail:[NSString stringWithFormat:@"%lu bài",(unsigned long)ZMHistory().count] symbol:@"clock.fill" tag:41 top:0xf5934a bottom:0xd9622b],
+        [self square:@"Thống kê" detail:@"" symbol:@"chart.bar.fill" tag:42 top:0x6bcf78 bottom:0x3f964c],
+        [self square:@"Yêu thích" detail:[NSString stringWithFormat:@"%lu bài",(unsigned long)ZMFavorites().count] symbol:@"heart.fill" tag:43 top:0xf06a62 bottom:0xc7372f],
+        [self square:@"Lời bài hát" detail:@"Mở" symbol:@"text.quote" tag:18 top:0x6ea0f8 bottom:0xc98cf2],
+        [self square:@"Sao lưu" detail:@"Xuất, nhập" symbol:@"archivebox.fill" tag:45 top:0x62c6d6 bottom:0x3b899c],
+    ] columns:3];
     [self heading:@"Giao diện"];
     [self grid:@[
         [self square:@"Bộ màu" detail:Studio?ZMPalette()[0]:@"Đang tắt" symbol:@"swatchpalette.fill" tag:30 top:0xf5934a bottom:0xd9622b],
@@ -350,7 +361,10 @@ UIViewController *ZMMenuPage(NSInteger tag){
     static const unsigned blue[]={0x6ea0f8,0xc98cf2},orange[]={0xf5934a,0xd9622b},teal[]={0x62c6d6,0x3b899c},green[]={0x6bcf78,0x3f964c},red[]={0xf06a62,0xc7372f},gray[]={0x8e8e99,0x66666f};
     [self heading:@"Lời bài hát"];
     UIStackView *words=card(0);[self.stack addArrangedSubview:words];
+    NSInteger lyric=MAX(0,MIN(2,[NSUserDefaults.standardUserDefaults integerForKey:@"ZM20.lyricSize"]));
     [self row:@"Mở lời theo nhạc" symbol:@"text.quote" colors:blue value:nil tag:18 into:words];
+    [self row:@"Cỡ chữ lời" symbol:@"textformat.size" colors:orange value:@[@"Nhỏ",@"Vừa",@"Lớn"][lyric] tag:46 into:words];
+    [self row:@"Canh lời" symbol:@"text.aligncenter" colors:teal value:[NSUserDefaults.standardUserDefaults boolForKey:@"ZM20.lyricCenter"]?@"Giữa":@"Trái" tag:47 into:words];
     [self row:@"Xoá lời đã nhập" symbol:@"trash.fill" colors:red value:[NSString stringWithFormat:@"%lu bài",(unsigned long)ZMImportedCount()] tag:35 into:words];
     [self heading:@"Khác"];
     UIStackView *other=card(0);[self.stack addArrangedSubview:other];
@@ -389,6 +403,19 @@ UIViewController *ZMMenuPage(NSInteger tag){
         case 6:[NSUserDefaults.standardUserDefaults removeObjectForKey:positionKey];break;
         case 9:{
             [self ask:@"Đặt lại tuỳ chỉnh?" message:@"Màu, sắc độ và kiểu thẻ về mặc định." action:@"Đặt lại" handler:^{[Prefs reset];[weakSelf apply];}];return;
+        }
+        case 12:ZMSetAutoColor(on);[self refresh];return;
+        case 13:[NSUserDefaults.standardUserDefaults setBool:on forKey:@"ZM20.romanize"];Prefs.revision++;break;
+        case 20:{
+            NSDictionary *now=ZMNowPlaying();
+            if(![now[@"song"] length]){[self ask:@"Chưa phát bài nào" message:@"Phát một bài rồi thử lại." action:nil handler:nil];return;}
+            ZMToggleFavorite(now[@"song"],now[@"artist"]);[self refresh];return;
+        }
+        case 46:case 47:{
+            NSUserDefaults *d=NSUserDefaults.standardUserDefaults;
+            if(tag==46)[d setInteger:([d integerForKey:@"ZM20.lyricSize"]+1)%3 forKey:@"ZM20.lyricSize"];
+            else [d setBool:![d boolForKey:@"ZM20.lyricCenter"] forKey:@"ZM20.lyricCenter"];
+            break;
         }
         case 18:[self.navigationController pushViewController:ZMLyricsController() animated:YES];return;
         case 19:{

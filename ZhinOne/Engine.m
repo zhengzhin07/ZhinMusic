@@ -382,5 +382,6 @@ void ZMStart(void){
     [nc addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n){
         [fallback invalidate];fallback=nil;
     }];
+    ZMStartFeatures();
     resume();
 }
